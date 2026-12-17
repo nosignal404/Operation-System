@@ -85,15 +85,26 @@
     <!-- 1. DASHBOARD VIEW -->
     <section id="dashboard-view" class="fade-in space-y-6">
       <!-- Info Banner -->
-      <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-        <div>
+      <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div class="space-y-1">
           <h2 class="font-semibold text-slate-800 dark:text-white">Дайындық бөлімін таңдаңыз</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            1–6 бөлімдерде дұрыс жауап әрқашан <strong class="text-indigo-600 dark:text-indigo-400">A</strong> нұсқасында тұрады. Ал барлық 300 сұрақты қайталау режимінде сұрақтар кездейсоқ ретпен келеді.
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Әдепкі бойынша дұрыс жауаптар нұсқалар ішінде <strong class="text-indigo-600 dark:text-indigo-400">рандом</strong> орналасады. Қажет болса, төмендегі батырма арқылы жауаптарды араластырмай, дұрыс жауапты тек <strong class="text-indigo-600 dark:text-indigo-400">A</strong> нұсқасында қалдыруға болады.
           </p>
         </div>
-        <div class="text-xs font-medium text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full self-start sm:self-center shrink-0">
-          Базада: <span id="total-bank-count" class="text-slate-900 dark:text-white font-semibold">300</span> сұрақ
+        <div class="flex flex-wrap sm:flex-col items-start sm:items-end gap-2 shrink-0">
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+            Базада: <span id="total-bank-count" class="text-slate-900 dark:text-white font-semibold">300</span> сұрақ
+          </div>
+          <button
+            id="shuffle-answers-toggle-btn"
+            type="button"
+            onclick="toggleShuffleAnswers()"
+            class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border transition"
+          >
+            <span id="shuffle-answers-icon">🔀</span>
+            <span id="shuffle-answers-label">Не перемешивать правильные ответы</span>
+          </button>
         </div>
       </div>
 
@@ -139,6 +150,17 @@
         </button>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Reshuffle Current 50-Question Section Button -->
+          <button
+            id="reshuffle-section-btn"
+            type="button"
+            onclick="reshuffleCurrentSection50()"
+            class="hidden inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
+          >
+            <span>🔀</span>
+            <span>Рандом 50 сұрақ</span>
+          </button>
+
           <!-- Palette Toggle Button -->
           <button
             onclick="togglePalette()"
@@ -1861,8 +1883,11 @@
     const questionBank = buildFullBank();
     const STORAGE_KEY_SCORES = 'os_exam_best_scores_v2';
     const STORAGE_KEY_THEME = 'os_exam_theme_v1';
+    const STORAGE_KEY_SHUFFLE_ANSWERS = 'os_exam_shuffle_answers_v1';
 
     let bestScores = loadBestScores();
+    // By default (on initial site open), shuffle answer options so correct answer is random (A-E)
+    let shuffleAnswersEnabled = loadShuffleAnswersPref();
 
     // Quiz Session State
     let currentSectionKey = null; // '1'..'6' or 'all' or 'mistakes'
@@ -1871,12 +1896,12 @@
     let activeQuestions = [];     // array of { id, q, opts: [{text, isCorrect}] }
     let userAnswers = [];         // array of null | { selectedIdx, isCorrect }
     let currentIndex = 0;
-    let isShuffled = false;
+    let isQuestionsShuffled = false;
     let timerInterval = null;
     let secondsElapsed = 0;
 
     // =========================================================================
-    // 2. THEME (LIGHT / DARK)
+    // 2. THEME & ANSWER SHUFFLE PREFERENCES
     // =========================================================================
     function applyTheme(theme) {
       const isDark = theme === 'dark';
@@ -1894,6 +1919,47 @@
     function initTheme() {
       const saved = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
       applyTheme(saved);
+    }
+
+    function loadShuffleAnswersPref() {
+      const saved = localStorage.getItem(STORAGE_KEY_SHUFFLE_ANSWERS);
+      if (saved === null) return true; // Shuffled by default on initial open
+      return saved === 'true';
+    }
+
+    function updateShuffleAnswersButtonUI() {
+      const btn = document.getElementById('shuffle-answers-toggle-btn');
+      const icon = document.getElementById('shuffle-answers-icon');
+      const label = document.getElementById('shuffle-answers-label');
+      if (!btn || !icon || !label) return;
+
+      // When shuffleAnswersEnabled === true, answers are randomized; button invites user to stop shuffling ("Не перемешивать правильные ответы")
+      // When shuffleAnswersEnabled === false, answers are NOT shuffled (correct answer is A); button shows active "A" mode and allows re-enabling shuffle
+      if (shuffleAnswersEnabled) {
+        icon.textContent = '🔒';
+        label.textContent = 'Не перемешивать правильные ответы';
+        btn.className = 'inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition';
+      } else {
+        icon.textContent = '🅰️';
+        label.textContent = 'Дұрыс жауап тек A (Араластырмау қосулы)';
+        btn.className = 'inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 transition';
+      }
+    }
+
+    function toggleShuffleAnswers() {
+      shuffleAnswersEnabled = !shuffleAnswersEnabled;
+      localStorage.setItem(STORAGE_KEY_SHUFFLE_ANSWERS, String(shuffleAnswersEnabled));
+      updateShuffleAnswersButtonUI();
+
+      // If currently inside a quiz and no answers have been selected yet, rebuild current question order with updated option rule
+      const quizVisible = !document.getElementById('quiz-view').classList.contains('hidden');
+      const hasAnyAnswer = userAnswers.some(a => a !== null);
+      if (quizVisible && !hasAnyAnswer && baseSectionQuestions.length > 0) {
+        activeQuestions = prepareQuestions(baseSectionQuestions, isQuestionsShuffled, shuffleAnswersEnabled);
+        currentIndex = 0;
+        renderPalette();
+        renderQuestion();
+      }
     }
 
     // =========================================================================
@@ -1977,14 +2043,21 @@
 
         const card = document.createElement('div');
         card.className = 'bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4';
-        card.onclick = () => startQuiz(String(s));
+        card.onclick = () => startQuiz(String(s), false);
         card.innerHTML = `
           <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 px-2.5 py-1 rounded-md">${s}-бөлім</span>
-              <span class="text-xs text-slate-400 dark:text-slate-500">${slice.length} сұрақ</span>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); startQuiz('${s}', true);"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-700/60 transition"
+              >
+                🔀 Рандом
+              </button>
             </div>
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">${s}-бөлім (${start + 1}–${end})</h3>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">${slice.length} сұрақ</p>
           </div>
           <div class="flex items-center justify-between text-sm pt-2 border-t border-slate-100 dark:border-slate-700/80">
             <span class="text-slate-500 dark:text-slate-400">Үздік: <strong class="text-slate-800 dark:text-slate-100">${bestText}</strong></span>
@@ -2023,23 +2096,39 @@
     // =========================================================================
     // 6. QUIZ ENGINE
     // =========================================================================
-    function startQuiz(sectionKey) {
+    function startQuiz(sectionKey, randomOrder = false) {
       currentSectionKey = sectionKey;
 
       if (sectionKey === 'all') {
         baseSectionQuestions = [...questionBank];
-        isShuffled = true; // All 300 starts automatically shuffled
+        isQuestionsShuffled = true; // All 300 starts automatically shuffled
         currentSectionLabel = 'Барлық 300 сұрақ (Рандом)';
+        document.getElementById('reshuffle-section-btn').classList.add('hidden');
       } else {
         const s = parseInt(sectionKey, 10);
         const start = (s - 1) * 50;
         const end = start + 50;
         baseSectionQuestions = questionBank.slice(start, end);
-        isShuffled = false; // Sections 1–6 default to ordered with Option A correct
-        currentSectionLabel = `${s}-бөлім (${start + 1}–${end})`;
+        isQuestionsShuffled = Boolean(randomOrder);
+        currentSectionLabel = isQuestionsShuffled
+          ? `${s}-бөлім (${start + 1}–${end}) • Рандом`
+          : `${s}-бөлім (${start + 1}–${end})`;
+        document.getElementById('reshuffle-section-btn').classList.remove('hidden');
       }
 
-      activeQuestions = prepareQuestions(baseSectionQuestions, isShuffled, isShuffled);
+      activeQuestions = prepareQuestions(baseSectionQuestions, isQuestionsShuffled, shuffleAnswersEnabled);
+      initQuizSession();
+    }
+
+    function reshuffleCurrentSection50() {
+      if (!currentSectionKey || currentSectionKey === 'all' || currentSectionKey === 'mistakes') return;
+      const s = parseInt(currentSectionKey, 10);
+      const start = (s - 1) * 50;
+      const end = start + 50;
+      baseSectionQuestions = questionBank.slice(start, end);
+      isQuestionsShuffled = true;
+      currentSectionLabel = `${s}-бөлім (${start + 1}–${end}) • Рандом`;
+      activeQuestions = prepareQuestions(baseSectionQuestions, true, shuffleAnswersEnabled);
       initQuizSession();
     }
 
@@ -2056,8 +2145,9 @@
       currentSectionKey = 'mistakes';
       currentSectionLabel = 'Қателермен жұмыс';
       baseSectionQuestions = mistakesRaw;
-      isShuffled = true;
-      activeQuestions = prepareQuestions(baseSectionQuestions, true, true);
+      isQuestionsShuffled = true;
+      document.getElementById('reshuffle-section-btn').classList.add('hidden');
+      activeQuestions = prepareQuestions(baseSectionQuestions, true, shuffleAnswersEnabled);
       initQuizSession();
     }
 
@@ -2065,7 +2155,7 @@
       if (currentSectionKey === 'mistakes') {
         goHome();
       } else {
-        startQuiz(currentSectionKey);
+        startQuiz(currentSectionKey, isQuestionsShuffled);
       }
     }
 
@@ -2179,7 +2269,7 @@
       document.getElementById('question-top-number').textContent = `Сұрақ № ${currentIndex + 1} / ${total}`;
 
       const origEl = document.getElementById('question-orig-id');
-      if (isShuffled) {
+      if (isQuestionsShuffled) {
         origEl.textContent = `(Түпнұсқа: № ${qObj.id})`;
         origEl.classList.remove('hidden');
       } else {
@@ -2330,6 +2420,7 @@
 
     // Initialize
     initTheme();
+    updateShuffleAnswersButtonUI();
     renderDashboard();
   </script>
 </body>
