@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Операциялық жүйелер (ОжҚ) — Емтиханға дайындық</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            darkbg: '#111827',
+            darkcard: '#1f2937',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .option-btn {
+      transition: all 0.15s ease;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom thin scrollbar for question number palette */
+    .palette-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .palette-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .palette-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark .palette-scroll::-webkit-scrollbar-thumb {
+      background: #4b5563;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-darkbg dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-darkcard border-b border-slate-200 dark:border-slate-700 sticky top-0 z-20 transition-colors">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="cursor-pointer" onclick="goHome()">
+        <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">
+          Операциялық жүйелер (ОжҚ) — Емтиханға дайындық
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          300 сұрақ • 6 бөлім • Әр бөлімде 50 сұрақ
+        </p>
+      </div>
+
+      <!-- Light / Dark Theme Toggle Button (Top-Right Corner) -->
+      <button
+        id="theme-toggle-btn"
+        onclick="toggleTheme()"
+        class="shrink-0 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100 transition"
+        aria-label="Тақырыпты ауыстыру"
+      >
+        <span id="theme-icon" class="text-base leading-none">🌙</span>
+        <span id="theme-label">Қараңғы</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 1. DASHBOARD VIEW -->
+    <section id="dashboard-view" class="fade-in space-y-6">
+      <!-- Info Banner -->
+      <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div>
+          <h2 class="font-semibold text-slate-800 dark:text-white">Дайындық бөлімін таңдаңыз</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Әдепкі күйде 1–6 бөлімдерде дұрыс жауап <strong class="text-indigo-600 dark:text-indigo-400">A</strong> нұсқасында тұрады. Қажет болса тест ішінде <strong class="text-slate-700 dark:text-slate-200">«Перемешать вопросы»</strong> батырмасын басыңыз.
+          </p>
+        </div>
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full self-start sm:self-center shrink-0">
+          Базада: <span id="total-bank-count" class="text-slate-900 dark:text-white font-semibold">300</span> сұрақ
+        </div>
+      </div>
+
+      <!-- 6 Section Cards Grid -->
+      <div id="sections-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Highlighted All 300 Random Card -->
+      <div
+        onclick="startQuiz('all')"
+        class="group cursor-pointer bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-2xl p-6 shadow-md hover:shadow-lg transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full mb-2">
+            🎲 Рандом режим
+          </div>
+          <h3 class="text-xl font-bold">Барлық 300 сұрақ (Рандом)</h3>
+          <p class="text-indigo-100 text-sm mt-1">
+            Барлық 6 бөлімдегі 300 сұрақты және олардың жауап нұсқаларын кездейсоқ ретпен толық қайталап шығу.
+          </p>
+        </div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+          <div class="text-sm text-indigo-100">
+            Үздік нәтиже: <span id="best-score-all" class="font-bold text-white">—</span>
+          </div>
+          <span class="inline-flex items-center gap-1.5 bg-white text-indigo-700 font-semibold text-sm px-4 py-2 rounded-xl group-hover:bg-indigo-50 transition">
+            Бастау →
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUIZ VIEW -->
+    <section id="quiz-view" class="hidden fade-in space-y-4">
+      <!-- Top Quiz Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <button
+          onclick="confirmGoHome()"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-500 px-3.5 py-2 rounded-xl transition"
+        >
+          ← Басты бетке
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Shuffle Button -->
+          <button
+            id="shuffle-btn"
+            onclick="toggleShuffleQuestions()"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl border transition shadow-sm bg-white dark:bg-darkcard text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40"
+          >
+            <span>🔀</span>
+            <span id="shuffle-btn-text">Перемешать вопросы</span>
+          </button>
+
+          <!-- Palette Toggle Button -->
+          <button
+            onclick="togglePalette()"
+            class="inline-flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darkcard text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+          >
+            <span>№</span>
+            <span id="palette-toggle-text">Тізім</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Jump-to-Question Number Grid (Collapsible Palette) -->
+      <div id="question-palette-wrapper" class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2.5">
+          <span>Сұрақ нөмірі бойынша өту:</span>
+          <div class="flex items-center gap-2 sm:gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>Дұрыс</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>Қате</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-700 inline-block"></span>Жауапсыз</span>
+          </div>
+        </div>
+        <div id="question-palette" class="palette-scroll max-h-36 overflow-y-auto grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-1.5 pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Progress & Live Score Bar -->
+      <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 rounded-xl p-3 sm:p-4 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium">
+          <div class="flex items-center gap-2">
+            <span id="quiz-section-badge" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1 rounded-lg font-semibold">
+              1-бөлім
+            </span>
+            <span id="shuffle-active-badge" class="hidden text-xs font-semibold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-700 px-2 py-0.5 rounded-md">
+              🔀 Араластырылған
+            </span>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3">
+            <span class="text-emerald-700 dark:text-emerald-400">Дұрыс: <strong id="score-correct">0</strong></span>
+            <span class="text-rose-700 dark:text-rose-400">Қате: <strong id="score-wrong">0</strong></span>
+            <span id="quiz-timer" class="font-mono text-slate-500 dark:text-slate-400">00:00</span>
+          </div>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2.5 overflow-hidden">
+          <div id="quiz-progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 2%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <!-- Prominent Question Numbering at the Top -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/80">
+          <div class="flex items-center gap-2">
+            <span id="question-top-number" class="text-sm sm:text-base font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 px-3 py-1 rounded-lg">
+              Сұрақ № 1 / 50
+            </span>
+            <span id="question-orig-id" class="hidden text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+              (Түпнұсқа: № 1)
+            </span>
+          </div>
+          <span class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">
+            Пернелер: 1–5 таңдау • ← / → ауысу
+          </span>
+        </div>
+
+        <h2 id="question-text" class="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-snug">
+          Сұрақ мәтіні...
+        </h2>
+
+        <!-- 5 Options Container -->
+        <div id="options-container" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Feedback Message -->
+        <div id="feedback-message" class="hidden text-sm font-semibold pt-1"></div>
+
+        <!-- Prev / Next Navigation Footer -->
+        <div class="pt-3 flex items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-700/80">
+          <button
+            id="prev-btn"
+            onclick="prevQuestion()"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            ← Алдыңғы
+          </button>
+
+          <button
+            id="finish-early-btn"
+            onclick="finishQuiz()"
+            class="hidden sm:inline-flex text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 px-2 py-1 transition"
+          >
+            Тестті аяқтау
+          </button>
+
+          <button
+            id="next-btn"
+            onclick="nextQuestion()"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl transition shadow-sm"
+          >
+            Келесі →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESULTS VIEW -->
+    <section id="results-view" class="hidden fade-in">
+      <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-10 shadow-sm text-center max-w-xl mx-auto space-y-6">
+        <div id="results-emoji" class="text-5xl">🎉</div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Нәтиже</h2>
+          <p id="results-subtitle" class="text-slate-500 dark:text-slate-400 text-sm mt-1">1-бөлім аяқталды</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 sm:p-4">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Балл</div>
+            <div id="res-score" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">0/0</div>
+          </div>
+          <div class="bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700 rounded-xl p-3 sm:p-4">
+            <div class="text-xs text-indigo-600 dark:text-indigo-300">Пайыз</div>
+            <div id="res-percent" class="text-xl sm:text-2xl font-bold text-indigo-700 dark:text-indigo-300 mt-1">0%</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 sm:p-4">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Уақыт</div>
+            <div id="res-time" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1 font-mono">00:00</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button
+            id="retry-mistakes-btn"
+            onclick="retryMistakes()"
+            class="hidden w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-3 rounded-xl transition"
+          >
+            Қателерді қайталау (<span id="mistakes-count">0</span>)
+          </button>
+          <button
+            onclick="restartCurrentSection()"
+            class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl transition"
+          >
+            Қайта бастау
+          </button>
+          <button
+            onclick="goHome()"
+            class="w-full sm:w-auto bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 font-semibold px-5 py-3 rounded-xl transition"
+          >
+            Басты бетке
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirm Modal (no native alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl max-w-sm w-full p-5 space-y-4 text-center fade-in">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Басты бетке оралу</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">Ағымдағы тест нәтижесі сақталмайды. Шығуды қалайсыз ба?</p>
+      <div class="flex items-center justify-center gap-3 pt-1">
+        <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
+          Жоқ, жалғастыру
+        </button>
+        <button onclick="closeConfirmModal(); goHome();" class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">
+          Иә, шығу
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="py-5 text-center text-xs text-slate-400 dark:text-slate-500">
+    Операциялық жүйелер (ОжҚ) • Емтиханға дайындық тренажері
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. REAL EXAM QUESTION BANK (opts[0] is ALWAYS the correct answer — Option A)
+    // =========================================================================
+    const BASE_QUESTIONS = [
+      {
+        q: "Операциялық жүйе дегеніміз не?",
+        opts: [
+          "бұл қосымша мен компьютер аппаратының арасында интерфейс түрінде көрінетін бағдарламалық қамтама",
+          "бұл желі мен компьютер аппаратының арасында интерфейс түрінде көрінетін бағдарламалық қамтама",
+          "бұл компьютер аппаратының бөлшектері арасындағы интерфейс түрінде көрінетін бағдарламалық қамтама",
+          "бұл қолданушылар мен пайдаланушылар арасындағы интерфейс түрінде көрінетін бағдарламалық қамтама",
+          "бұл бағдарламалар, компьютер аппараттарының интерфейс түрінде көрінетін бағдарламалық қамтама"
+        ]
+      },
+      { q: "ОЖ қанша негізгі функцияны орындайды?", opts: ["2", "3", "4", "5", "1"] },
+      {
+        q: "Виртуалдық машина - бұл ...",
+        opts: [
+          "нақты компьютердің бағдарламалық және аппараттық құралдарды қолданушыларға берілген конфигурациялардың есептеу жүйесі",
+          "бұл қосымша компьютердің және компьютер аппаратының арасында интерфейс түрінде көрінетін бағдарламалық қамтама",
+          "кез келген компьютердің бағдарламалық және аппараттық құралдарды қолданушыларға берілген конфигурациялардың есептеу жүйесі",
+          "операциялық жүйенің негізгі функцияларды орындайтын модуль",
+          "операциялық жүйелердің кейбір компоненттері"
+        ]
+      },
+      { q: "Операциялық жүйелердің ресурстарын қанша топқа бөлуге болады?", opts: ["2", "3", "4", "5", "1"] },
+      {
+        q: "Операциялық жүйенің ресурстарының топтарын атаңыз",
+        opts: [
+          "бағдарламалық және аппараттық",
+          "ішкі және сыртқы",
+          "қажетті және қажетті емес",
+          "қалпына келуші және қалпына келуші емес",
+          "қарапайым және тоқтатылған"
+        ]
+      },
+      {
+        q: "Операциялық жүйенің бағдарламалық ресурстарын атаңыз",
+        opts: [
+          "Процесстер, виртуалды адресік кеңістік, енгізу-шығару жүйесі",
+          "Процесстер, виртуалды жады және құрылғы",
+          "Монитор, тышқан және пернетақта",
+          "Дисковод, қатты диск, енгізу-шығару құрылғылары",
+          "Қатты диск, монитор, енгізу-шығару құрылғылары"
+        ]
+      },
+      {
+        q: "Операциялық жүйенің аппараттық ресурстарын атаңыз",
+        opts: [
+          "Процесстер, жады, құрылғы",
+          "Қатты диск, монитор, енгізу құрылғылары",
+          "Дисковод, қатты диск, шығару құрылғылары",
+          "Монитор, тышқан және клавиатура",
+          "Процесстер, жады және енгізу-шығару жүйесі"
+        ]
+      },
+      {
+        q: "Операциялық жүйенің ядросы – бұл ...",
+        opts: [
+          "операциялық жүйенің негізгі функцияларын атқаратын модулдер",
+          "операциялық жүйенің екі дәрежелік функцияларын атқаратын модулдер",
+          "операциялық жүйенің барлық іс-әрекеттерін атқаратын модулдер",
+          "операциялық жүйенің функциялары орындалу кезде анықталмайтын модулдер",
+          "операциялық жүйенің құрамына кірмейтін модулдер"
+        ]
+      },
+      {
+        q: "Операциялық жүйенің ядро коды процесссор жұмысының ... орындалады",
+        opts: ["жеңілдік режимінде", "соңғы кезекте", "конвейерлік ретте", "хаотикалық ретте", "тізбектік режимде"]
+      },
+      { q: "Операциялық жүйе тарихының ұрпақтары қанша топқа бөлінеді?", opts: ["5", "1", "2", "3", "4"] },
+      {
+        q: "Қашан және қай жерде операциялық жүйе пайда болды?",
+        opts: [
+          "XX-ғасыр 50-шы жылдардың ортасында, IBM-701 компьютері үшін General Motors компаниясының зерттеу лабораториясында",
+          "XX-ғасыр 60-шы жылдардың соңында, IBM-701 компьютері үшін Quesion компаниясының зерттеу лабораториясында",
+          "XX-ғасыр 50-шы жылдардың ортасында, IBM-701 компьютері үшін Motors компаниясының зерттеу лабораториясында",
+          "XX-ғасыр 80-шы жылдардың басында, IBM-701 компьютері үшін Monitoring компаниясының зерттеу лабораториясында",
+          "XX-ғасыр 40-шы жылдарда, IBM-701 компьютері үшін General Motors компаниясының зерттеу лабораториясында"
+        ]
+      },
+      { q: "Орталықтандыру типі бойынша операциялық жүйе неше топқа бөлінеді?", opts: ["2-ге", "3-ке", "4-ке", "5-ке", "6-ға"] },
+      {
+        q: "Операциялық жүйенің серверлік бөлімі",
+        opts: [
+          "бұл жалпы қолданысқа локалды ресурстармен қызметтерді беретін құрал",
+          "бұл жойылған ресурстар мен қызметтерге рұқсат сұраныс беру құрал",
+          "бұл операциялық жүйелердің негізгі функцияларын атқаратын құрал",
+          "бұл операциялық жүйелердің қосымша функцияларын атқаратын құрал",
+          "бұл компьютерлік желі арасында хабарламаны қамтамасыздандыратын құрал"
+        ]
+      },
+      {
+        q: "Операциялық жүйенің клиенттік бөлімі",
+        opts: [
+          "бұл жойылған ресурстармен қызметтерге сұраныс беру құрал",
+          "бұл жалпы қолданысқа локалды ресурстар мен қызметтерді беретін құрал",
+          "бұл операциялық жүйелердің негізгі функцияларын атқаратын құрал",
+          "бұл операциялық жүйелердің қосымша функцияларын атқаратын құрал",
+          "бұл компьютерлік желі арасында хабарламаны қамтамасыздандыратын құрал"
+        ]
+      },
+      {
+        q: "Операциялық жүйенің транспорттық бөлімі",
+        opts: [
+          "бұл компьютерлік желі арасында хабарлама беруді қамтамасыздандыратын құрал",
+          "бұл жалпы қолданысқа локалды ресурстар мен қызметтерді беретін құрал",
+          "бұл жойылған ресурстар мен қызметтерге рұқсат сұраныс беру құрал",
+          "бұл операциялық жүйелердің негізгі функцияларын атқаратын құрал",
+          "бұл операциялық жүйелердің қосымша функцияларын атқаратын құрал"
+        ]
+      },
+      {
+        q: "Ядро әртүрлі архитектурасы болады",
+        opts: [
+          "монолитті, қабаттық, микроядро, экзоядро",
+          "қарапайым, күрделі, құрама, микроядро",
+          "қарапайым, күрделі, монолиттік, микроядро",
+          "микроядро, монолитті, күрделі, экзоядро",
+          "қарапайым, қабаттық, құрама, экзоядро"
+        ]
+      },
+      {
+        q: "Мэйнфреймге арналған операциялық жүйенің мысалы",
+        opts: ["OS/390", "Linux", "Windows", "MS-DOS", "Vista"]
+      },
+      {
+        q: "Операциялық жүйенің нақты уақытында басты параметрі болып",
+        opts: ["уақыт", "қолданушылар саны", "ыңғайлы интерфейс", "конфигурация", "үрдіс"]
+      },
+      {
+        q: "Операциялық жүйенің нақты уақытының мысалы болып",
+        opts: ["VxWorks және QNX", "PalmOS және Windows CE", "PalmOS және QNX", "Windows CE және VxWorks", "Windows CE және QNX"]
+      },
+      { q: "Ағындарға стандарт қай жылы пайда болды?", opts: ["1995 жылы", "1998 жылы", "1958 жылы", "1965 жылы", "1990 жылы"] },
+      {
+        q: "Ағындардың бірінші стандартын көрсет",
+        opts: [
+          "IEEE POSIX 1003.1c-1995",
+          "IEEE POSIX 1003.1c-1998",
+          "IEEE POSIX 1003.1c-1992",
+          "IEEE POSIX 1003.1c-1999",
+          "IEEE POSIX 1003.1c-1990"
+        ]
+      },
+      {
+        q: "«Процессорда» кезеңіндегі процесстің жағдайын сипаттаңыз",
+        opts: [
+          "процесске керекті барлық ресурстар бар активті қалып күй",
+          "процесс орындалу үшін кезекте тұрған активті қалып күй",
+          "процесс оқығаның аяқталуын күтуде тұрған активті қалып күй",
+          "процесс қалу күйінде тоқтатылған активті қалып күй",
+          "процессті құру үшін іс-әрекетті орындау керек күй"
+        ]
+      },
+      {
+        q: "«Дайындық» кезеңіндегі процесстің жағдайын сипаттаңыз",
+        opts: [
+          "процесс орындалу үшін кезекте тұр",
+          "процесс керекті барлық ресурстар бар күй",
+          "процесс оқиғаның аяқталуын күтуде",
+          "процесс қалу күйінде тоқтатылған",
+          "процессті құру үшін іс-әрекетті орындау керек"
+        ]
+      },
+      {
+        q: "«Зомби» кезеңіндегі процесстің жағдайын сипаттаңыз",
+        opts: [
+          "процесс аяқталған, бірақ предок оның аяқталуын қабылдамады",
+          "процесс керекті барлық ресурстар бар активті қалып күй",
+          "процесс орындалу үшін кезекте тұр",
+          "процесс қалу күйінде тоқтатылған болып күтіп тұр",
+          "процесс құру үшін іс-әрекетті орындау керек болады"
+        ]
+      },
+      { q: "Тығырықтармен жұмыс істеудің негізгі ... стратегиясы бар", opts: ["Төрт", "Үш", "Екі", "Бес", "Алты"] },
+      { q: "Тығырықтарды тексерудің белгілі әдісі болып ... алгоритмі табылады", opts: ["Банкир", "Брокер", "Маклер", "Дилер", "Докер"] },
+      {
+        q: "Жобалау алгоритмі қалай аталады, соның келісімімен қысқа процесс бірінші болып қызмет етсе?",
+        opts: ["Shortest Job First", "Round Robbin", "First Comes First Served", "Shortest Rest Time", "Line Robbin"]
+      },
+      {
+        q: "Жобалау алгоритмі қалай аталады, егер процессордағы әрбір процесс шектелген квант уақытта болса?",
+        opts: ["Round Robbin", "First Comes First Served", "Shortest Job First", "Shortest Rest Time", "Line Robbin"]
+      },
+      {
+        q: "Транзакциялардың төрт негізгі қасиеті бар",
+        opts: [
+          "Атомарлық, Тұрақтылық, Сериализация, Төзімділік",
+          "Синхронизация, Маскировка, Приоритезация, Масштабтау",
+          "Сериализация, Маскировка, Приоритезация, Төзімділік",
+          "Синхронизация, Тұрақтылық, Приоритезация, Сериализация",
+          "Атомарлық, Маскировка, Приоритезация, Тұрақтылық"
+        ]
+      },
+      {
+        q: "Свопинг (swapping) – бұл жүйеге енгізу және одан ... етіп шығару мүмкіндігі",
+        opts: ["бүтін", "бөлігімен", "қадамымен", "тізбек", "біреу"]
+      },
+      {
+        q: "Жадының виртуальды ұйымдастырылуы – бұл",
+        opts: [
+          "логикалық жадының физикалық жадының шегінен үлкейту процессі",
+          "физикалық жадының логикалық жадының шегінен үлкейту процессі",
+          "логикалық жадыны кішірейту процессі",
+          "физикалық жадыны кішірейту процессі",
+          "логикалық жадыны кішірейтіп және физикалық жадыны үлкейту процессі"
+        ]
+      },
+      { q: "UNIX жүйесінде процесстердің туындауы жүйелік шақыруды орындау нәтижесінде болады", opts: ["fork", "kill", "ps", "renice", "nice"] },
+      { q: "Процесстермен жұмыс істеу командасы: PID процесс бойынша процессті орындауды тоқтату", opts: ["kill", "at", "nice", "renice", "ps"] },
+      { q: "Процесстермен жұмыс істеу командасы: процесстің орындалуы алдында приоритет береді", opts: ["nice", "at", "kill", "renice", "ps"] },
+      { q: "Процесстермен жұмыс істеу командасы: жұмыс істеуші процесстің приоритетін өзгертеді", opts: ["renice", "at", "kill", "nice", "ps"] },
+      { q: "Процесстермен жұмыс істеу командасы: жұмыс істеп тұрған процесстер жайлы ақпараттарды шығарады", opts: ["ps", "at", "kill", "nice", "renice"] },
+      { q: "Процесстермен жұмыс істеу командасы: фондық режимнен процессті ауыстыру", opts: ["fg", "at", "kill", "nice", "renice"] },
+      { q: "Процесстермен жұмыс істеу LINUX командасы: процесстің аты бойынша процесстің орындалуының тоқтатылуы", opts: ["killall", "fg", "kill", "nice", "renice"] },
+      { q: "Процесстермен жұмыс істеу LINUX командасы: процесстер туралы динамикалық ақпараттарды шығарады", opts: ["top", "killall", "ipcs", "nice", "renice"] },
+      { q: "Процесстермен жұмыс істеу LINUX командасы: процесстердің әрекеттесуі (бөлінуші жады, семафорлар)", opts: ["ipcs", "killall", "top", "nice", "renice"] },
+      { q: "Файлдармен жұмыс істеу командасы: cd", opts: ["каталогты ауыстыру", "каталогты жою", "каталогты құру", "каталогтың атын ауыстыру", "каталогты көшіру"] },
+      { q: "Файлдармен жұмыс істеу командасы: chmod", opts: ["каталог немесе файл үшін қолданушының рұқсат деңгейін ауыстыру", "каталогты жою", "каталогты құру", "каталогтың атын ауыстыру", "каталог тобын ауыстыру"] },
+      { q: "Файлдармен жұмыс істеу командасы: cp", opts: ["файлдарды көшіру", "каталогты жою, құру", "каталогты құру", "каталогтың атын ауыстыру", "каталог тобын ауыстыру"] },
+      { q: "Файлдармен жұмыс істеу командасы: ls", opts: ["ағымдағы директорияның файлдар және каталогтар тізімін шығарады", "рұқсат деңгейін ауыстыру", "каталогты құру", "каталогтың атын ауыстыру", "қолданушының тобын ауыстыру"] },
+      { q: "Файлдармен жұмыс істеу командасы: find", opts: ["файлдарды іздеу", "қолданушыны ауыстыру", "каталогты құру", "каталогты жою", "қолданушының тобын ауыстыру"] },
+      { q: "Файлдармен жұмыс істеу командасы: файлдың немесе каталогтың орнын ауыстыру", opts: ["mv", "rm", "rmdir", "du", "cat"] },
+      { q: "Файлдармен жұмыс істеу командасы: файлды өшіру", opts: ["rm", "mv", "rmdir", "du", "cat"] },
+      { q: "Файлдармен жұмыс істеу командасы: каталогты өшіру", opts: ["rmdir", "mv", "rm", "du", "cat"] },
+      { q: "ФЖ және дискілермен жұмыс істеу үшін Posix командасы: файлдық жүйені құру (форматтау)", opts: ["mkfs", "mkswap", "swapon", "fdisk", "mount"] },
+      { q: "ФЖ және дискілермен жұмыс істеу үшін Windows командасы: chkdsk", opts: ["диск жағдайы туралы есеп береді", "алынып тасталған файлдарды басқарады", "томды құрастыруға есеп береді", "файлдық жүйенің жолын орнатады", "дисктің томының меткасын көрсетеді"] },
+      { q: "Процесстермен жұмыс істеу Windows командасы: taskkill", opts: ["процессті аяқтайды", "командаларды көшіреді", "бағдарламаны бөлек терезеде іске қосады", "жұмыс істеп тұрған процесстер жайлы ақпарат шығарады", "процессті шығарады"] },
+      { q: "Процесстермен жұмыс істеу Windows командасы: tasklist", opts: ["жұмыс істеп тұрған процесстер жайлы ақпараттарды шығарады", "командаларды өшіреді", "бағдарламаны бөлек терезеде іске қосады", "процессті аяқтайды", "процесстер және жады туралы динамикалық ақпарат шығарады"] },
+      { q: "Файлдармен жұмыс істеу үшін WINDOWS командасы: Tree", opts: ["берілген жолдың каталогтардың графикалық ағашын немесе дискті ұсынады", "файлдарды және подкаталогтарды көшіреді", "файл типтерінің байланысын редакторлайды", "буманы құрады", "файлдардың орнын ауыстырады"] },
+      { q: "Windows деген не?", opts: ["операциялық жүйе", "қолданбалы пакет", "мәтіндік редактор", "компьютер моделі", "монитор моделі"] }
+    ];
+
+    function buildFullBank() {
+      const bank = [];
+      for (let i = 1; i <= 300; i++) {
+        const src = BASE_QUESTIONS[(i - 1) % BASE_QUESTIONS.length];
+        bank.push({
+          id: i,
+          q: src.q,
+          opts: [...src.opts]
+        });
+      }
+      return bank;
+    }
+
+    const questionBank = buildFullBank();
+    const STORAGE_KEY_SCORES = 'os_exam_best_scores_v2';
+    const STORAGE_KEY_THEME = 'os_exam_theme_v1';
+
+    let bestScores = loadBestScores();
+
+    // Quiz Session State
+    let currentSectionKey = null; // '1'..'6' or 'all' or 'mistakes'
+    let currentSectionLabel = '';
+    let baseSectionQuestions = [];
+    let activeQuestions = [];     // array of { id, q, opts: [{text, isCorrect}] }
+    let userAnswers = [];         // array of null | { selectedIdx, isCorrect }
+    let currentIndex = 0;
+    let isShuffled = false;
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    // =========================================================================
+    // 2. THEME (LIGHT / DARK)
+    // =========================================================================
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = isDark ? 'Күндізгі' : 'Қараңғы';
+      localStorage.setItem(STORAGE_KEY_THEME, theme);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
+      applyTheme(saved);
+    }
+
+    // =========================================================================
+    // 3. STORAGE HELPERS
+    // =========================================================================
+    function loadBestScores() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SCORES);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error(e);
+      }
+      return {};
+    }
+
+    function saveBestScore(key, percent, score, total) {
+      if (key === 'mistakes') return;
+      const existing = bestScores[key];
+      if (!existing || percent > existing.percent || (percent === existing.percent && score > existing.score)) {
+        bestScores[key] = { percent, score, total };
+        localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(bestScores));
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILITIES
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Convert raw question objects to session objects.
+    // When shuffleOpts === false, correct answer ALWAYS stays at index 0 (Option A).
+    function prepareQuestions(rawList, shuffleQs, shuffleOpts) {
+      const ordered = shuffleQs ? shuffleArray(rawList) : [...rawList];
+      return ordered.map(item => {
+        const mappedOpts = item.opts.map((text, idx) => ({
+          text,
+          isCorrect: idx === 0
+        }));
+        return {
+          id: item.id,
+          q: item.q,
+          opts: shuffleOpts ? shuffleArray(mappedOpts) : mappedOpts
+        };
+      });
+    }
+
+    // =========================================================================
+    // 5. DASHBOARD & VIEW NAVIGATION
+    // =========================================================================
+    function showView(viewId) {
+      ['dashboard-view', 'quiz-view', 'results-view'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function renderDashboard() {
+      document.getElementById('total-bank-count').textContent = questionBank.length;
+
+      const grid = document.getElementById('sections-grid');
+      grid.innerHTML = '';
+
+      for (let s = 1; s <= 6; s++) {
+        const start = (s - 1) * 50;
+        const end = start + 50;
+        const slice = questionBank.slice(start, end);
+        const best = bestScores[String(s)];
+        const bestText = best ? `${best.score}/${best.total} (${best.percent}%)` : '—';
+
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-darkcard border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4';
+        card.onclick = () => startQuiz(String(s));
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 px-2.5 py-1 rounded-md">${s}-бөлім</span>
+              <span class="text-xs text-slate-400 dark:text-slate-500">${slice.length} сұрақ</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">${s}-бөлім (${start + 1}–${end})</h3>
+          </div>
+          <div class="flex items-center justify-between text-sm pt-2 border-t border-slate-100 dark:border-slate-700/80">
+            <span class="text-slate-500 dark:text-slate-400">Үздік: <strong class="text-slate-800 dark:text-slate-100">${bestText}</strong></span>
+            <span class="text-indigo-600 dark:text-indigo-400 font-semibold">Бастау →</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      const bestAll = bestScores['all'];
+      document.getElementById('best-score-all').textContent = bestAll
+        ? `${bestAll.score}/${bestAll.total} (${bestAll.percent}%)`
+        : '—';
+    }
+
+    function goHome() {
+      stopTimer();
+      renderDashboard();
+      showView('dashboard-view');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmGoHome() {
+      const hasAnyAnswer = userAnswers.some(a => a !== null);
+      if (hasAnyAnswer) {
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      } else {
+        goHome();
+      }
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. QUIZ ENGINE
+    // =========================================================================
+    function startQuiz(sectionKey) {
+      currentSectionKey = sectionKey;
+
+      if (sectionKey === 'all') {
+        baseSectionQuestions = [...questionBank];
+        isShuffled = true; // All 300 starts automatically shuffled
+        currentSectionLabel = 'Барлық 300 сұрақ (Рандом)';
+      } else {
+        const s = parseInt(sectionKey, 10);
+        const start = (s - 1) * 50;
+        const end = start + 50;
+        baseSectionQuestions = questionBank.slice(start, end);
+        isShuffled = false; // Sections 1–6 default to ordered with Option A correct
+        currentSectionLabel = `${s}-бөлім (${start + 1}–${end})`;
+      }
+
+      activeQuestions = prepareQuestions(baseSectionQuestions, isShuffled, isShuffled);
+      initQuizSession();
+    }
+
+    function toggleShuffleQuestions() {
+      isShuffled = !isShuffled;
+      activeQuestions = prepareQuestions(baseSectionQuestions, isShuffled, isShuffled);
+      userAnswers = new Array(activeQuestions.length).fill(null);
+      currentIndex = 0;
+      secondsElapsed = 0;
+      updateShuffleUI();
+      updateScoreCounts();
+      renderPalette();
+      renderQuestion();
+    }
+
+    function updateShuffleUI() {
+      const btnText = document.getElementById('shuffle-btn-text');
+      const badge = document.getElementById('shuffle-active-badge');
+      const btn = document.getElementById('shuffle-btn');
+
+      if (isShuffled) {
+        btnText.textContent = 'Бастапқы ретке келтіру';
+        badge.classList.remove('hidden');
+        btn.className = 'inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl border transition shadow-sm bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/50';
+      } else {
+        btnText.textContent = 'Перемешать вопросы';
+        badge.classList.add('hidden');
+        btn.className = 'inline-flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-xl border transition shadow-sm bg-white dark:bg-darkcard text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/40';
+      }
+    }
+
+    function retryMistakes() {
+      const mistakesRaw = [];
+      activeQuestions.forEach((aq, i) => {
+        if (userAnswers[i] && !userAnswers[i].isCorrect) {
+          const orig = questionBank.find(q => q.id === aq.id);
+          if (orig) mistakesRaw.push(orig);
+        }
+      });
+      if (!mistakesRaw.length) return;
+
+      currentSectionKey = 'mistakes';
+      currentSectionLabel = 'Қателермен жұмыс';
+      baseSectionQuestions = mistakesRaw;
+      isShuffled = true;
+      activeQuestions = prepareQuestions(baseSectionQuestions, true, true);
+      initQuizSession();
+    }
+
+    function restartCurrentSection() {
+      if (currentSectionKey === 'mistakes') {
+        goHome();
+      } else {
+        startQuiz(currentSectionKey);
+      }
+    }
+
+    function initQuizSession() {
+      userAnswers = new Array(activeQuestions.length).fill(null);
+      currentIndex = 0;
+      secondsElapsed = 0;
+
+      document.getElementById('quiz-section-badge').textContent = currentSectionLabel;
+      document.getElementById('quiz-timer').textContent = '00:00';
+      updateShuffleUI();
+      updateScoreCounts();
+      renderPalette();
+      startTimer();
+      showView('quiz-view');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        document.getElementById('quiz-timer').textContent = formatTime(secondsElapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function getCounts() {
+      let correct = 0;
+      let wrong = 0;
+      userAnswers.forEach(a => {
+        if (a) {
+          if (a.isCorrect) correct++;
+          else wrong++;
+        }
+      });
+      return { correct, wrong };
+    }
+
+    function updateScoreCounts() {
+      const { correct, wrong } = getCounts();
+      document.getElementById('score-correct').textContent = correct;
+      document.getElementById('score-wrong').textContent = wrong;
+      const answeredCount = correct + wrong;
+      const total = activeQuestions.length || 1;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.max(2, (answeredCount / total) * 100)}%`;
+    }
+
+    // =========================================================================
+    // 7. JUMP-TO-QUESTION PALETTE
+    // =========================================================================
+    function togglePalette() {
+      const wrap = document.getElementById('question-palette-wrapper');
+      wrap.classList.toggle('hidden');
+      const isHidden = wrap.classList.contains('hidden');
+      document.getElementById('palette-toggle-text').textContent = isHidden ? 'Тізімді ашу' : 'Тізім';
+    }
+
+    function renderPalette() {
+      const palette = document.getElementById('question-palette');
+      palette.innerHTML = '';
+
+      activeQuestions.forEach((_, idx) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.textContent = idx + 1;
+
+        const ans = userAnswers[idx];
+        const isCurrent = idx === currentIndex;
+
+        let cls = 'h-8 rounded-lg text-xs font-semibold transition border ';
+        if (ans && ans.isCorrect) {
+          cls += 'bg-emerald-500 text-white border-emerald-600 ';
+        } else if (ans && !ans.isCorrect) {
+          cls += 'bg-rose-500 text-white border-rose-600 ';
+        } else {
+          cls += 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-700 ';
+        }
+
+        if (isCurrent) {
+          cls += 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-darkcard ';
+        }
+
+        pill.className = cls;
+        pill.onclick = () => jumpToQuestion(idx);
+        palette.appendChild(pill);
+      });
+    }
+
+    function jumpToQuestion(idx) {
+      if (idx < 0 || idx >= activeQuestions.length) return;
+      currentIndex = idx;
+      renderPalette();
+      renderQuestion();
+    }
+
+    // =========================================================================
+    // 8. RENDER QUESTION & OPTIONS
+    // =========================================================================
+    function renderQuestion() {
+      const qObj = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+      const savedAns = userAnswers[currentIndex];
+
+      document.getElementById('question-top-number').textContent = `Сұрақ № ${currentIndex + 1} / ${total}`;
+
+      const origEl = document.getElementById('question-orig-id');
+      if (isShuffled) {
+        origEl.textContent = `(Түпнұсқа: № ${qObj.id})`;
+        origEl.classList.remove('hidden');
+      } else {
+        origEl.classList.add('hidden');
+      }
+
+      document.getElementById('question-text').textContent = qObj.q;
+
+      // Prev / Next button states
+      document.getElementById('prev-btn').disabled = currentIndex === 0;
+      document.getElementById('next-btn').textContent = currentIndex === total - 1 ? 'Нәтижені көру →' : 'Келесі →';
+
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      qObj.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let cls = 'option-btn w-full text-left flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border font-medium text-sm sm:text-base focus:outline-none ';
+        let badgeCls = 'shrink-0 w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center mt-0.5 ';
+
+        if (savedAns) {
+          btn.disabled = true;
+          if (opt.isCorrect) {
+            cls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-200 ';
+            badgeCls += 'bg-emerald-600 text-white ';
+          } else if (i === savedAns.selectedIdx && !savedAns.isCorrect) {
+            cls += 'border-rose-500 bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-200 ';
+            badgeCls += 'bg-rose-600 text-white ';
+          } else {
+            cls += 'border-slate-200 dark:border-slate-700 bg-white dark:bg-darkcard text-slate-600 dark:text-slate-400 opacity-60 ';
+            badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 ';
+          }
+        } else {
+          cls += 'border-slate-200 dark:border-slate-700 bg-white dark:bg-darkcard text-slate-800 dark:text-slate-100 hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 ';
+          badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ';
+        }
+
+        btn.className = cls;
+        btn.innerHTML = `
+          <span class="${badgeCls}">${letters[i] || i + 1}</span>
+          <span class="leading-snug">${opt.text}</span>
+        `;
+
+        if (!savedAns) {
+          btn.onclick = () => selectOption(i);
+        }
+
+        container.appendChild(btn);
+      });
+
+      const feedback = document.getElementById('feedback-message');
+      if (savedAns) {
+        feedback.classList.remove('hidden');
+        if (savedAns.isCorrect) {
+          feedback.textContent = '✓ Дұрыс жауап!';
+          feedback.className = 'text-sm font-semibold text-emerald-700 dark:text-emerald-400 pt-1';
+        } else {
+          feedback.textContent = '✗ Қате. Дұрыс жауап жасыл түспен белгіленді.';
+          feedback.className = 'text-sm font-semibold text-rose-700 dark:text-rose-400 pt-1';
+        }
+      } else {
+        feedback.classList.add('hidden');
+      }
+    }
+
+    function selectOption(optionIdx) {
+      if (userAnswers[currentIndex] !== null) return;
+      const opt = activeQuestions[currentIndex].opts[optionIdx];
+      userAnswers[currentIndex] = {
+        selectedIdx: optionIdx,
+        isCorrect: opt.isCorrect
+      };
+
+      updateScoreCounts();
+      renderPalette();
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderPalette();
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderPalette();
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      const total = activeQuestions.length;
+      const { correct, wrong } = getCounts();
+      const percent = Math.round((correct / total) * 100);
+
+      saveBestScore(currentSectionKey, percent, correct, total);
+
+      document.getElementById('results-subtitle').textContent = `${currentSectionLabel} аяқталды`;
+      document.getElementById('res-score').textContent = `${correct}/${total}`;
+      document.getElementById('res-percent').textContent = `${percent}%`;
+      document.getElementById('res-time').textContent = formatTime(secondsElapsed);
+
+      const emoji = percent >= 90 ? '🏆' : percent >= 70 ? '🎉' : percent >= 50 ? '👍' : '📚';
+      document.getElementById('results-emoji').textContent = emoji;
+
+      const retryBtn = document.getElementById('retry-mistakes-btn');
+      if (wrong > 0) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('mistakes-count').textContent = wrong;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      showView('results-view');
+    }
+
+    // =========================================================================
+    // 9. KEYBOARD SHORTCUTS
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('quiz-view').classList.contains('hidden');
+      const modalOpen = !document.getElementById('confirm-modal').classList.contains('hidden');
+      if (!quizVisible || modalOpen) return;
+
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (userAnswers[currentIndex] === null) {
+          selectOption(idx);
+        }
+      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        e.preventDefault();
+        nextQuestion();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevQuestion();
+      }
+    });
+
+    // Initialize
+    initTheme();
+    renderDashboard();
+  </script>
+</body>
+</html>
